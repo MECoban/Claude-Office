@@ -1,3 +1,7 @@
+> **Türkçe derleme.** Bu depo, [W17ant/Claude-Office](https://github.com/W17ant/Claude-Office) projesinin bir çatalıdır. Uygulamayı W17ANT geliştirdi, lisansı MIT. Türkçe çeviri de özgün depoda yer alıyor. Bu çatalda yalnızca iki şey değişti: ofis ilk açılışta Türkçe gelir (Ayarlar › Dil'den değiştirilebilir) ve uygulama güncellemeleri bu deponun sürümlerinden okur. Hata bildirimi ve katkı için özgün depoya gidin.
+>
+> **Turkish build.** A fork of [W17ant/Claude-Office](https://github.com/W17ant/Claude-Office) by W17ANT (MIT). Two changes only: the office starts in Turkish on first run, and the app reads its updates from this fork's releases.
+
 # Claude Office
 
 [![npm](https://img.shields.io/npm/v/@w17ant/agent-office)](https://www.npmjs.com/package/@w17ant/agent-office) [![npm downloads](https://img.shields.io/npm/dm/@w17ant/agent-office)](https://www.npmjs.com/package/@w17ant/agent-office) [![Latest release](https://img.shields.io/github/v/release/W17ant/Claude-Office)](https://github.com/W17ant/Claude-Office/releases/latest) [![GitHub stars](https://img.shields.io/github/stars/W17ant/Claude-Office?style=social)](https://github.com/W17ant/Claude-Office)
