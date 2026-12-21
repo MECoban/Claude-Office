@@ -147,6 +147,34 @@ while [ -L "$TRACKER_SRC" ] && [ "$hops" -lt 40 ]; do
 done
 TRACKER_PY="$(CDPATH= cd -P -- "$(dirname -- "$TRACKER_SRC")" && pwd)/agent-tracker.py"
 
+# Windows (Git Bash): `python3` is often not there. The python.org installer
+# ships `python` and the `py` launcher only, and a machine without Python from
+# the Microsoft Store has a `python3` stub under WindowsApps that prints an
+# install hint and runs nothing. Either way every event was dropped. When
+# `python3` is missing, or is a WindowsApps entry that does not run, the name
+# is pointed at `python` (if it is Python 3) or `py -3` for the rest of this
+# script, so every call below stays as it is.
+# Why a probe only then: it costs one more process per hook, so a machine
+# whose `python3` resolves outside WindowsApps pays nothing, and macOS and
+# Linux never enter this block.
+case "${OSTYPE:-}" in
+    msys*|cygwin*)
+        py3_path=$(command -v python3 2>/dev/null)
+        py3_missing=0
+        case "$py3_path" in
+            '') py3_missing=1 ;;
+            */WindowsApps/*) python3 -I -c '' >/dev/null 2>&1 || py3_missing=1 ;;
+        esac
+        if [ "$py3_missing" = 1 ]; then
+            if python -I -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1; then
+                python3() { python "$@"; }
+            elif py -3 -I -c '' >/dev/null 2>&1; then
+                python3() { py -3 "$@"; }
+            fi
+        fi
+        ;;
+esac
+
 # -I: ignore PYTHON* env vars and the user site, and keep the cwd (the
 # project Claude is working in) off sys.path. The token and the event URL go
 # in through the environment (never argv) so the Python can sign the POST in

@@ -63,11 +63,20 @@ jobs:
     # signals and fake binaries, so here the real hook runs end to end
     # against a stub office instead (tests/hook-smoke.mjs, Node built-ins
     # only: no npm ci).
-    name: hook on ${{ matrix.os }}
+    name: hook on ${{ matrix.os }} (python3 ${{ matrix.python3 }})
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
+        python3: [present]
+        include:
+          # A Windows machine as the python.org installer leaves it: `python`
+          # and no `python3` (hooks/agent-tracker.sh falls back to `python`)
+          - os: windows-latest
+            python3: absent
+          # A Windows machine whose only `python3` is the Microsoft Store stub
+          - os: windows-latest
+            python3: stub
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out the way Git for Windows does by default
@@ -92,12 +101,37 @@ jobs:
         # Why: the hook calls `python3`; a python.org install only ships
         # python.exe (setup-python adds python3.exe today, but fail loudly
         # here rather than in the hook if that changes)
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.python3 == 'present'
         shell: bash
         run: |
           dir="$(cygpath -u "$pythonLocation")"
           [ -e "$dir/python3.exe" ] || cp "$dir/python.exe" "$dir/python3.exe"
           python3 --version
+
+      - name: Take python3 away, as on a python.org install
+        if: runner.os == 'Windows' && matrix.python3 != 'present'
+        shell: bash
+        run: |
+          # Every python3 on PATH goes, so the hook has only `python` to find
+          n=0
+          while p="$(command -v python3 2>/dev/null)" && [ -n "$p" ]; do
+            echo "removing $p"
+            rm -f "$p" "$p.exe"
+            hash -r
+            n=$((n + 1))
+            [ "$n" -lt 10 ] || { echo "::error::python3 still resolves to $p"; exit 1; }
+          done
+          python --version
+
+      - name: Put a Microsoft Store stub in front of PATH
+        if: runner.os == 'Windows' && matrix.python3 == 'stub'
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/WindowsApps"
+          mkdir -p "$dir"
+          printf '%s\n' '#!/bin/sh' 'echo "Python was not found; run without arguments to install from the Microsoft Store"' 'exit 49' > "$dir/python3"
+          chmod +x "$dir/python3"
+          cygpath -w "$dir" >> "$GITHUB_PATH"
 
       - name: Run the hook end to end
         # Windows: Git Bash (not WSL's bash.exe, which `bash` can resolve to
