@@ -375,7 +375,9 @@ export function useAgentSocket(options: AgentSocketOptions = {}): AgentSocketRes
       if (snap.language !== undefined) {
         noteServerLanguage(snap.language)
         applyLanguage(snap.language)
-        const first = firstRunLanguage(snap.language, Boolean(snap.uiToken), typeof navigator === 'undefined' ? [] : navigator.languages ?? [])
+        // Why: this fork is the Turkish build, so an office whose language was never
+        // chosen starts in Turkish whatever the system language is (Settings > Language changes it).
+        const first = firstRunLanguage(snap.language, Boolean(snap.uiToken), ['tr', ...(typeof navigator === 'undefined' ? [] : navigator.languages ?? [])])
         if (first) {
           // Why here: the POST needs the UI token now, before App's reducer stores it
           setUiToken(snap.uiToken)

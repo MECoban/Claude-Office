@@ -30,7 +30,7 @@ describe('the electron-builder configuration a release is built from', () => {
 
   it('publishes to a GitHub draft, in the repository package.json names', () => {
     expect(build.publish).toEqual({ provider: 'github', releaseType: 'draft' })
-    expect(pkg.repository.url).toMatch(/^https:\/\/github\.com\/W17ant\/Claude-Office(\.git)?$/)
+    expect(pkg.repository.url).toMatch(/^https:\/\/github\.com\/MECoban\/Claude-Office(\.git)?$/)
   })
 
   it('builds macOS as one dmg and one zip per architecture, never universal — after-pack.cjs refuses that', () => {
