@@ -681,6 +681,35 @@
       "pushFailed": "push failed",
       "pushFailedOf": "push of {target} failed",
       "why": ": {why}"
+    },
+    "names": {
+      "boss": "Boss",
+      "debugger": "Debugger",
+      "reviewer": "Reviewer",
+      "frontend": "Frontend",
+      "fullstack": "Fullstack",
+      "tester": "Tester",
+      "security": "Security",
+      "architect": "Architect",
+      "perfEng": "PerfEng",
+      "devOps": "DevOps",
+      "dba": "DBA",
+      "tsPro": "TS Pro",
+      "aiEng": "AI Eng",
+      "prompts": "Prompts",
+      "general": "General",
+      "agent": "Agent",
+      "explorer": "Explorer",
+      "worker": "Worker"
+    },
+    "status": {
+      "reading": "reading {what}",
+      "writing": "writing {what}",
+      "editing": "editing {what}",
+      "running": "running: {what}",
+      "searching": "searching for {what}",
+      "finding": "finding files: {what}",
+      "using": "using {what}"
     }
   },
   "chatter": {

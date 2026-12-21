@@ -681,6 +681,35 @@
       "pushFailed": "push başarısız",
       "pushFailedOf": "push başarısız: {target}",
       "why": ": {why}"
+    },
+    "names": {
+      "boss": "Patron",
+      "debugger": "Hata Avcısı",
+      "reviewer": "Denetçi",
+      "frontend": "Arayüzcü",
+      "fullstack": "Geliştirici",
+      "tester": "Testçi",
+      "security": "Güvenlikçi",
+      "architect": "Mimar",
+      "perfEng": "Hız Ustası",
+      "devOps": "Operasyoncu",
+      "dba": "Veritabancı",
+      "tsPro": "TypeScript Ustası",
+      "aiEng": "Yapay Zekâcı",
+      "prompts": "İstem Yazarı",
+      "general": "Yardımcı",
+      "agent": "Ajan",
+      "explorer": "Kâşif",
+      "worker": "Çalışan"
+    },
+    "status": {
+      "reading": "okuyor: {what}",
+      "writing": "yazıyor: {what}",
+      "editing": "düzenliyor: {what}",
+      "running": "çalıştırıyor: {what}",
+      "searching": "arıyor: {what}",
+      "finding": "dosya arıyor: {what}",
+      "using": "kullanıyor: {what}"
     }
   },
   "chatter": {

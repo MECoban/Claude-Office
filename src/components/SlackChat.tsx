@@ -3,6 +3,7 @@ import { useSeasonArt } from '../season'
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import { ROLE_TO_CHAR } from '../config'
 import { getSpritePath, useTheme, toggleTheme, getTheme, themedDisplayName } from '../theme'
+import { shownName } from '../names'
 import IncidentBadge from './IncidentBadge'
 import { officeHttpBase } from '../serverUrl'
 import { useServerSettings, setAnswerPermissions, setAiPaused, setNotifyPermissions } from '../serverSettings'
@@ -277,7 +278,7 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
                   <div className="slack-avatar" style={{ border: `2px solid ${msg.senderColor}`, boxShadow: `0 0 6px ${msg.senderColor}40` }}>
                     <img
                       src={msg.avatarSrc ?? getAvatarSrc(msg.senderSprite)}
-                      alt={msg.sender}
+                      alt={shownName(msg.sender)}
                       className="slack-avatar-img"
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none'
@@ -293,7 +294,7 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
                   {!msg.isSystem && (
                     <div className="slack-msg-header">
                       <span className="slack-sender" style={{ color: msg.senderColor }}>
-                        {msg.displayName ?? themedDisplayName(msg.senderSprite, msg.sender)}
+                        {shownName(msg.displayName ?? themedDisplayName(msg.senderSprite, msg.sender))}
                       </span>
                       {msg.tag && <span className={`slack-tag ${msg.tag}`}>{msg.tag === 'prompt' ? tr('ui.chat.tag.prompt') : tr('ui.chat.tag.reply')}</span>}
                       <span className="slack-time">{msg.timestamp}</span>
@@ -342,7 +343,7 @@ const SlackChat: React.FC<SlackChatProps> = ({ messages, muted, volume, onToggle
               <img src={getAvatarSrc('assistant')} alt={tr('ui.chat.typingAlt')} className="slack-avatar-img" />
             </div>
             <div className="slack-msg-content">
-              <div className="slack-typing-label">{tr('ui.chat.typing', { name: typingUser })}</div>
+              <div className="slack-typing-label">{tr('ui.chat.typing', { name: shownName(typingUser) })}</div>
               <div className="slack-typing-dots"><span/><span/><span/></div>
             </div>
           </div>

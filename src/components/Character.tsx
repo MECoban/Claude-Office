@@ -16,6 +16,7 @@ import { incidentPropFor } from '../incidentAssets'
 import { useWalkFrames, walkFrame } from '../walk'
 import { isMainAgent, isHardNeedsYou, needsYouBadge, needsYouShort } from '../mainState'
 import { useT } from '../i18n'
+import { shownName, shownStatus } from '../names'
 
 export { ROLE_TO_CHAR }
 
@@ -106,7 +107,7 @@ const Character: React.FC<CharacterProps> = ({ agent, idleDurationMs = 0, zIndex
   // (100), so tags and bubbles of whoever stands in front cannot cover it.
   // The boss shouting a prompt across the office is agent.callout (src/officeReducer.ts bossShout)
   const shout = agent.callout?.kind === 'shout' ? agent.callout : null
-  const bubbleText = shout?.text ?? (shouldShowBubble(agent.state) && agent.statusText ? agent.statusText : null)
+  const bubbleText = shout?.text ?? (shouldShowBubble(agent.state) && agent.statusText ? shownStatus(agent.statusText) : null)
   // Why the shout's number in the key: the same words shouted twice ("yes", "yes") pop a new bubble
   const bubbleKey = shout ? `shout-${shout.seq}` : bubbleText
   const [speaking, setSpeaking] = useState(false)
@@ -242,7 +243,7 @@ const Character: React.FC<CharacterProps> = ({ agent, idleDurationMs = 0, zIndex
   const stateLabel = needsYou
     ? `${needsYouShort(needsYou.kind)}${projectTag ? ` · ${projectTag}` : ''}`
     : mainState === 'error' ? `${tr('ui.character.apiError')}${projectTag ? ` · ${projectTag}` : ''}` : null
-  const tooltip = [agent.name, projectTag, main && agent.statusText ? `— ${agent.statusText}` : null].filter(Boolean).join(' ')
+  const tooltip = [shownName(agent.name), projectTag, main && agent.statusText ? `— ${shownStatus(agent.statusText)}` : null].filter(Boolean).join(' ')
 
   return (
     <div
@@ -291,7 +292,7 @@ const Character: React.FC<CharacterProps> = ({ agent, idleDurationMs = 0, zIndex
         // The sprite alone takes the click (the wrapper stays pointer-events: none)
         onClick={onClick ? () => onClick(agent.id) : undefined}
         role={onClick ? 'button' : undefined}
-        aria-label={onClick ? tr('ui.character.inspect', { name: agent.name }) : undefined}
+        aria-label={onClick ? tr('ui.character.inspect', { name: shownName(agent.name) }) : undefined}
         aria-pressed={onClick ? !!inspected : undefined}
         data-agent-id={agent.id}
       >
@@ -300,7 +301,7 @@ const Character: React.FC<CharacterProps> = ({ agent, idleDurationMs = 0, zIndex
         <div className="char-sprite-stack" style={{ animationDelay: `${(agent.id.charCodeAt(0) * 0.37) % 3}s` }}>
           <ResilientImg
             src={spriteSrc}
-            alt={agent.name}
+            alt={shownName(agent.name)}
             className="char-sprite"
             style={{
               height: agent.id.startsWith('boss-') ? 85 : 78,
