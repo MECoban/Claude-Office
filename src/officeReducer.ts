@@ -73,6 +73,7 @@ import { getVariant, pickIncidentLine } from './incident'
 import { isSignalKind, signalFamily, signalOutcome, signalWhere, SCENE_MS } from './signals'
 import { clientLabel } from './tools'
 import { t, list } from './i18n'
+import { shownName, shownStatus } from './names'
 
 // ---------------------------------------------------------------------------
 // Room constants
@@ -596,7 +597,7 @@ function completeAgent(
     else if (parts.length) effects.push({ kind: 'msg', sender: agent.name, role: agent.role, color, text: t('ui.office.doneStats', { stats: parts.join(' · ') }) })
     effects.push({ kind: 'sfx', sfx: 'celebration' })
     const boss = cfgFor(BOSS_ROLE)
-    effects.push({ kind: 'msg', sender: boss.title, role: BOSS_ROLE, color: boss.color, text: bossReply(agent.name, env.random) })
+    effects.push({ kind: 'msg', sender: boss.title, role: BOSS_ROLE, color: boss.color, text: bossReply(shownName(agent.name), env.random) })
   }
   if (agent.assignedSpotId === 'spot-filing') effects.push({ kind: 'furniture', id: 'filing-1', state: 'closed' })
 
@@ -1069,7 +1070,7 @@ function reduceEvent(state: OfficeState, action: OfficeAction, env: OfficeEnv): 
       : applyMain(ensured.state, id, { mainState: 'working', statusText: statusMsg, lastFailed: failed }, env)
     const claude = cur.agents.find(a => a.id === id)
     if (!claude) return none
-    return { state: cur, effects: [...ensured.effects, claudeMsg(cur, claude, `${icon} ${statusMsg}`)] }
+    return { state: cur, effects: [...ensured.effects, claudeMsg(cur, claude, `${icon} ${shownStatus(statusMsg)}`)] }
   }
 
   switch (action.type) {
@@ -1094,7 +1095,7 @@ function reduceEvent(state: OfficeState, action: OfficeAction, env: OfficeEnv): 
         // backgrounded, ordering is not guaranteed): it stays on its way out.
         if (agent.state === 'completed') return none
         const effects: OfficeEffect[] = [
-          { kind: 'msg', sender: agent.name, role: agent.role, color: cfgFor(agent.role).color, text: `${icon} ${statusMsg}` },
+          { kind: 'msg', sender: agent.name, role: agent.role, color: cfgFor(agent.role).color, text: `${icon} ${shownStatus(statusMsg)}` },
         ]
         if (agent.state === 'working' || agent.state === 'idle') {
           return {
@@ -1121,7 +1122,7 @@ function reduceEvent(state: OfficeState, action: OfficeAction, env: OfficeEnv): 
       const target = pickOne(workers, env.random)
       return {
         state: { ...state, agents: state.agents.map(a => (a.id === target.id ? { ...a, statusText: statusMsg, lastFailed: failed } : a)) },
-        effects: [{ kind: 'msg', sender: target.name, role: target.role, color: cfgFor(target.role).color, text: `${icon} ${statusMsg}` }],
+        effects: [{ kind: 'msg', sender: target.name, role: target.role, color: cfgFor(target.role).color, text: `${icon} ${shownStatus(statusMsg)}` }],
       }
     }
 
@@ -1349,7 +1350,7 @@ function reduceEvent(state: OfficeState, action: OfficeAction, env: OfficeEnv): 
         msgSender = fromAgent.name; msgRole = fromAgent.role; msgColor = cfgFor(fromAgent.role).color
       }
       const icon = A2A_ICONS[action.msg_type ?? 'message'] ?? A2A_ICONS.message
-      effects.push({ kind: 'msg', sender: msgSender, role: msgRole, color: msgColor, text: `${icon} → @${toAgent?.name ?? recipient}: ${text}`, id: action.id })
+      effects.push({ kind: 'msg', sender: msgSender, role: msgRole, color: msgColor, text: `${icon} → @${shownName(toAgent?.name ?? recipient)}: ${text}`, id: action.id })
 
       // Only a seated sender gets up; one walking in, out or waiting stays on course
       // ...and only within the office: nobody crosses the corridor for a quick word
@@ -1360,7 +1361,7 @@ function reduceEvent(state: OfficeState, action: OfficeAction, env: OfficeEnv): 
       const visitSpot = { x: toAgent.deskPosition.x + 4, y: toAgent.deskPosition.y + 2 }
       effects.push({ kind: 'schedule', action: { type: 'a2a_visit_over', agentId: fromAgent.id }, delayMs: A2A_VISIT_MS })
       return {
-        state: { ...base, agents: base.agents.map(a => (a.id === fromAgent.id ? walkTo(a, visitSpot, t('ui.office.talkingTo', { name: toAgent.name }), env) : a)) },
+        state: { ...base, agents: base.agents.map(a => (a.id === fromAgent.id ? walkTo(a, visitSpot, t('ui.office.talkingTo', { name: shownName(toAgent.name) }), env) : a)) },
         effects,
       }
     }

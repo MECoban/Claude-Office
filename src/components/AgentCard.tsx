@@ -22,6 +22,7 @@ import {
 import { getUiToken } from '../permissions'
 import { officeAuthHeaders } from '../officeAuth'
 import { useT } from '../i18n'
+import { shownName, shownStatus } from '../names'
 import '../styles/inspector.css'
 
 interface AgentCardProps {
@@ -130,7 +131,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agentId, agent, sessions = [], on
     <div className={`agent-card side-${side}${isMain ? ' main' : ''}${done ? ' done' : ''}`} role="dialog" aria-label={tr('ui.agentCard.ariaNamed', { name: insp.name })} data-testid="agent-card" data-agent-id={insp.id}>
       <div className="ac-head">
         <span className="ac-dot" style={{ background: color }} aria-hidden="true" />
-        <span className="ac-name">{insp.name}</span>
+        <span className="ac-name">{shownName(insp.name)}</span>
         <span className="ac-role">{isMain ? tr('ui.agentCard.roleMain') : insp.role}</span>
         {model && <span className="ac-model" title={insp.model ?? insp.stats.model}>{model}</span>}
         <button className="ac-close" onClick={onClose} aria-label={tr('ui.agentCard.close')} title={tr('ui.agentCard.closeTitle')}>×</button>
@@ -149,7 +150,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agentId, agent, sessions = [], on
             <div className="ac-section">
               <div className="ac-h">{tr('ui.agentCard.task')}</div>
               <div className="ac-text">{insp.task || <span className="ac-empty">{tr('ui.agentCard.noTask')}</span>}</div>
-              {insp.status && <div className="ac-sub" title={insp.status}>{insp.lastError && insp.status === insp.lastError ? '✗ ' : '› '}{insp.status}</div>}
+              {insp.status && <div className="ac-sub" title={shownStatus(insp.status)}>{insp.lastError && insp.status === insp.lastError ? '✗ ' : '› '}{shownStatus(insp.status)}</div>}
             </div>
           )}
 
@@ -219,7 +220,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agentId, agent, sessions = [], on
               {!done && finished.length > 0 && <div className="ac-text">{tr('ui.agentCard.soFar', { stats: finished.join(' · ') })}</div>}
               {derived && finished.length > 0 && <div className="ac-sub" title={derived}>{derived}</div>}
               <div className="ac-kv">
-                <span className="ac-kv-item">{insp.stats.parent ? tr('ui.agentCard.parent', { name: insp.stats.parent.name }) : tr('ui.agentCard.spawnedBySession')}</span>
+                <span className="ac-kv-item">{insp.stats.parent ? tr('ui.agentCard.parent', { name: shownName(insp.stats.parent.name) }) : tr('ui.agentCard.spawnedBySession')}</span>
                 {insp.background && <span className="ac-kv-item">{tr('ui.agentCard.background')}</span>}
                 <span className={`ac-kv-item${insp.stats.unread ? ' unread' : ''}`}>✉ {tr('ui.agentCard.unread', { count: insp.stats.unread })}</span>
               </div>
